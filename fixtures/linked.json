@@ -1,0 +1,125 @@
+{
+  "manifest": {
+    "run": "linked",
+    "clocks": [
+      "A",
+      "B",
+      "R",
+      "X"
+    ],
+    "primary": "A",
+    "peer": "B",
+    "window": [
+      0,
+      4
+    ],
+    "budget": 2,
+    "overlap": 2,
+    "frames": [
+      {
+        "tick": 0,
+        "tracks": {
+          "A": {
+            "counter": 0,
+            "trace": "prefill-0"
+          }
+        }
+      },
+      {
+        "tick": 1,
+        "tracks": {
+          "A": {
+            "counter": 1,
+            "trace": "prefill-1"
+          }
+        }
+      },
+      {
+        "tick": 2,
+        "tracks": {
+          "A": {
+            "counter": 2,
+            "trace": "prefill-2"
+          },
+          "B": {
+            "counter": 7,
+            "trace": "decode-2"
+          }
+        }
+      },
+      {
+        "tick": 3,
+        "tracks": {
+          "A": {
+            "counter": 3,
+            "trace": "prefill-3"
+          },
+          "B": {
+            "counter": 8,
+            "trace": "decode-3"
+          }
+        }
+      },
+      {
+        "tick": 4,
+        "tracks": {
+          "A": {
+            "counter": 4,
+            "trace": "prefill-4"
+          },
+          "B": {
+            "counter": 9,
+            "trace": "decode-4"
+          }
+        }
+      }
+    ]
+  },
+  "packets": [
+    {
+      "run": "linked",
+      "packet": "p-wide",
+      "observations": [
+        {
+          "id": "wide",
+          "from": "A",
+          "to": "B",
+          "band": [
+            0,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "run": "linked",
+      "packet": "p-zero",
+      "observations": [
+        {
+          "id": "zero",
+          "from": "A",
+          "to": "R",
+          "band": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "run": "linked",
+      "packet": "p-bridge",
+      "observations": [
+        {
+          "id": "bridge",
+          "from": "R",
+          "to": "B",
+          "band": [
+            3,
+            7
+          ]
+        }
+      ]
+    }
+  ]
+}

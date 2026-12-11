@@ -1,0 +1,21 @@
+{
+  "run": "linked",
+  "ticket": {
+    "edition": "remote",
+    "run": "linked",
+    "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+    "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+    "mode": "pair",
+    "floor": 2,
+    "tracks": [
+      "A",
+      "B"
+    ],
+    "band": [
+      3,
+      7
+    ],
+    "correction": 5,
+    "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 1,
+  "guard": 2,
+  "socket": "opening-reader",
+  "witnesses": []
+}

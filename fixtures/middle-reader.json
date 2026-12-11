@@ -1,0 +1,18 @@
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 2,
+  "guard": 1,
+  "socket": "middle-reader",
+  "witnesses": [
+    {
+      "id": "cold-middle-reader",
+      "from": "A",
+      "to": "B",
+      "band": [
+        4,
+        6
+      ]
+    }
+  ]
+}
