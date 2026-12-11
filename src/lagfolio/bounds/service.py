@@ -45,7 +45,13 @@ class Bounds:
             run_id = slug(run, "run")
             manifest = shelf.need("runs", run_id)
             rows = shelf.select("observations", {"run": run_id})
-            return {"run": run_id, "clocks": profile_of(rows, manifest["clocks"])}
+            derived = self.estimator(manifest, rows)
+            return {
+                "run": run_id,
+                "clocks": profile_of(rows, manifest["clocks"]),
+                "derived": derived,
+                "observations": rows,
+            }
 
     def deviation(self, run, correction):
         correction = integer(correction, "correction")

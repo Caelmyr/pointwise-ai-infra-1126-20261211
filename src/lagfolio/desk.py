@@ -35,6 +35,7 @@ GET = {
     "support": ("bounds", "support", ("run",), ()),
     "deviation": ("bounds", "deviation", ("run", "correction"), ()),
     "edition": ("editions", "show", ("name",), ()),
+    "strategy": ("editions", "strategy", ("run",), ()),
     "active": ("editions", "active", ("run",), ()),
     "reader": ("readers", "show", ("reader",), ()),
     "reader-history": ("readers", "history", ("reader",), ("after",)),

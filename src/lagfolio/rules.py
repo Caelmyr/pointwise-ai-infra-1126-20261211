@@ -4,10 +4,11 @@ import re
 
 
 class Reject(ValueError):
-    def __init__(self, code, message, status=409):
+    def __init__(self, code, message, status=409, detail=None):
         super().__init__(message)
         self.code = code
         self.status = status
+        self.detail = detail
 
 
 def fields(body, required, optional=()):

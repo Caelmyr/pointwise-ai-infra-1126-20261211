@@ -1,0 +1,4684 @@
+Lagfolio walkthrough  backend=http  workdir=/tmp/lagfolio-walkthrough-http
+Python 3.11.2  root=/workspace
+
+==============================================================================
+# 0. 普通班次：现有 `demo` 一键走通并可凭原票复查 (CLI)
+==============================================================================
+$ /usr/bin/python3 -m lagfolio --db /tmp/lagfolio-walkthrough-http/demo.sqlite3 demo
+{
+  "edition": {
+    "band": [
+      4,
+      6
+    ],
+    "correction": 5,
+    "edition": "morning",
+    "evidence": "3fcb2c03adbbef3090bf0aefba377d213951d6dd01256837e5ae7f813d755f9c",
+    "floor": 0,
+    "manifest": "29ee478cc001d8622e1f8095c42f15b2f406c15a46e04845bc8288ea9225b06d",
+    "mode": "pair",
+    "run": "routine",
+    "stamp": "032191e521acfee0c893b183f820a51f703964ea673bbca585b28941353bf0bf",
+    "tracks": [
+      "A",
+      "B"
+    ]
+  },
+  "receipt": {
+    "card_revision": 1,
+    "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+    "correction": 5,
+    "edition": "morning",
+    "edition_stamp": "032191e521acfee0c893b183f820a51f703964ea673bbca585b28941353bf0bf",
+    "guard": 2,
+    "mode": "pair",
+    "payload_stamp": "1846bb3688b5dddb28734d792400fad09bae4f7c164b726bacbf93cc1447b480",
+    "reader": "viewer",
+    "request": "slice-start",
+    "support": {
+      "accepted": true,
+      "card_guard": 2,
+      "card_revision": 1,
+      "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+      "check": "pair-guard",
+      "correction": 5,
+      "edition": "morning",
+      "edition_band": [
+        4,
+        6
+      ],
+      "effective_band": [
+        4,
+        6
+      ],
+      "out_of_pair_witnesses": [],
+      "required_guard": 1,
+      "usage": {
+        "mode": "pair",
+        "preserves": [
+          "Emits both published tracks A and B for ticks >= 0",
+          "Aligns the B scale with the fixed correction 5"
+        ],
+        "waives": [
+          "No leading segment inside window [0,4]; pair coverage starts at 0"
+        ]
+      },
+      "witness_ids": [],
+      "witnesses": [],
+      "worst_residual": 1
+    },
+    "tick": 0,
+    "tracks": [
+      {
+        "aligned": 0,
+        "clock": "A",
+        "raw": 0,
+        "trace": "prefill-0"
+      },
+      {
+        "aligned": 0,
+        "clock": "B",
+        "raw": 5,
+        "trace": "decode-0"
+      }
+    ]
+  },
+  "report": {
+    "band": [
+      4,
+      6
+    ],
+    "bounds": {
+      "lower": {
+        "difference": 4,
+        "evidence": [
+          {
+            "band": [
+              4,
+              6
+            ],
+            "from": "B",
+            "id": "handshake",
+            "role": "lower",
+            "to": "A",
+            "weight": -4
+          }
+        ],
+        "value": -4
+      },
+      "peer": "B",
+      "primary": "A",
+      "upper": {
+        "difference": 6,
+        "evidence": [
+          {
+            "band": [
+              4,
+              6
+            ],
+            "from": "A",
+            "id": "handshake",
+            "role": "upper",
+            "to": "B",
+            "weight": 6
+          }
+        ],
+        "value": 6
+      }
+    },
+    "conflicts": [],
+    "evidence": "3fcb2c03adbbef3090bf0aefba377d213951d6dd01256837e5ae7f813d755f9c",
+    "method": "counter-comparison",
+    "observations": 1,
+    "proof": [
+      "handshake"
+    ],
+    "run": "routine",
+    "state": "bounded"
+  }
+}
+  PASS  demo issues the existing pair edition
+  PASS  demo correction is 5 for band [4,6]
+  PASS  aligned tracks [['A', 0], ['B', 0]] == [['A', 0], ['B', 0]]
+  PASS  receipt carries the edition's fixed correction
+
+$ /usr/bin/python3 -m lagfolio --db /tmp/lagfolio-walkthrough-http/demo.sqlite3 receipt slice-start
+  response:
+{
+  "card_revision": 1,
+  "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+  "correction": 5,
+  "edition": "morning",
+  "edition_stamp": "032191e521acfee0c893b183f820a51f703964ea673bbca585b28941353bf0bf",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "1846bb3688b5dddb28734d792400fad09bae4f7c164b726bacbf93cc1447b480",
+  "reader": "viewer",
+  "request": "slice-start",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "morning",
+    "edition_band": [
+      4,
+      6
+    ],
+    "effective_band": [
+      4,
+      6
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 1,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 0",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "No leading segment inside window [0,4]; pair coverage starts at 0"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 1
+  },
+  "tick": 0,
+  "tracks": [
+    {
+      "aligned": 0,
+      "clock": "A",
+      "raw": 0,
+      "trace": "prefill-0"
+    },
+    {
+      "aligned": 0,
+      "clock": "B",
+      "raw": 5,
+      "trace": "decode-0"
+    }
+  ]
+}
+  PASS  fresh CLI process `receipt slice-start` returns the same ticket
+
+==============================================================================
+# 1. 普通班次（routine）：清册→脉冲→封存→无模式签发→读卡→真实领片
+==============================================================================
+  · HTTP archive 01-routine serving on http://127.0.0.1:37333
+
+→ POST http://127.0.0.1:37333/api/open
+  request body:
+{
+  "run": "routine",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 0,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        },
+        "B": {
+          "counter": 5,
+          "trace": "decode-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        },
+        "B": {
+          "counter": 6,
+          "trace": "decode-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "29ee478cc001d8622e1f8095c42f15b2f406c15a46e04845bc8288ea9225b06d",
+  "overlap": 0,
+  "peer": "B",
+  "primary": "A",
+  "run": "routine",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:37333/api/upload
+  request body:
+{
+  "run": "routine",
+  "packet": "regular",
+  "observations": [
+    {
+      "id": "handshake",
+      "from": "A",
+      "to": "B",
+      "band": [
+        4,
+        6
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "regular",
+  "run": "routine",
+  "stamp": "5b29899b3552f7d72f3fb893bbe53d227d03f308e5f0a0a91d96f7c99f321785",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:37333/api/seal
+  request body:
+{
+  "run": "routine"
+}
+  <- HTTP 200
+{
+  "count": 1,
+  "evidence": "3fcb2c03adbbef3090bf0aefba377d213951d6dd01256837e5ae7f813d755f9c",
+  "run": "routine"
+}
+
+→ POST http://127.0.0.1:37333/api/issue
+  request body:
+{
+  "run": "routine",
+  "edition": "morning"
+}
+  <- HTTP 200
+{
+  "band": [
+    4,
+    6
+  ],
+  "correction": 5,
+  "edition": "morning",
+  "evidence": "3fcb2c03adbbef3090bf0aefba377d213951d6dd01256837e5ae7f813d755f9c",
+  "floor": 0,
+  "manifest": "29ee478cc001d8622e1f8095c42f15b2f406c15a46e04845bc8288ea9225b06d",
+  "mode": "pair",
+  "run": "routine",
+  "stamp": "032191e521acfee0c893b183f820a51f703964ea673bbca585b28941353bf0bf",
+  "tracks": [
+    "A",
+    "B"
+  ]
+}
+  PASS  无显式模式时程序选择 pair：[4,6] 中点修正 5，预算 2 可覆盖
+
+→ POST http://127.0.0.1:37333/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "analysis"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "analysis"
+}
+
+→ POST http://127.0.0.1:37333/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "routine",
+  "revision": 1,
+  "guard": 2,
+  "socket": "normal"
+}
+  <- HTTP 200
+{
+  "guard": 2,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "routine",
+  "socket": "normal",
+  "stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:37333/api/collect
+  request body:
+{
+  "edition": "morning",
+  "reader": "viewer",
+  "request": "ordinary-start",
+  "tick": 0
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+  "correction": 5,
+  "edition": "morning",
+  "edition_stamp": "032191e521acfee0c893b183f820a51f703964ea673bbca585b28941353bf0bf",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "1846bb3688b5dddb28734d792400fad09bae4f7c164b726bacbf93cc1447b480",
+  "reader": "viewer",
+  "request": "ordinary-start",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "morning",
+    "edition_band": [
+      4,
+      6
+    ],
+    "effective_band": [
+      4,
+      6
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 1,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 0",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "No leading segment inside window [0,4]; pair coverage starts at 0"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 1
+  },
+  "tick": 0,
+  "tracks": [
+    {
+      "aligned": 0,
+      "clock": "A",
+      "raw": 0,
+      "trace": "prefill-0"
+    },
+    {
+      "aligned": 0,
+      "clock": "B",
+      "raw": 5,
+      "trace": "decode-0"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 0], ['B', 0]] == [['A', 0], ['B', 0]]
+  PASS  receipt carries the edition's fixed correction
+  PASS  本次读卡守差 2 支持修正 5（[4,6] 最坏残差 1）
+
+→ GET http://127.0.0.1:37333/api/receipt?request=ordinary-start
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+  "correction": 5,
+  "edition": "morning",
+  "edition_stamp": "032191e521acfee0c893b183f820a51f703964ea673bbca585b28941353bf0bf",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "1846bb3688b5dddb28734d792400fad09bae4f7c164b726bacbf93cc1447b480",
+  "reader": "viewer",
+  "request": "ordinary-start",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "aecb07d8688def50897e5fac254d6f6d559b7f0b2def0162e6706991b6da1945",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "morning",
+    "edition_band": [
+      4,
+      6
+    ],
+    "effective_band": [
+      4,
+      6
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 1,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 0",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "No leading segment inside window [0,4]; pair coverage starts at 0"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 1
+  },
+  "tick": 0,
+  "tracks": [
+    {
+      "aligned": 0,
+      "clock": "A",
+      "raw": 0,
+      "trace": "prefill-0"
+    },
+    {
+      "aligned": 0,
+      "clock": "B",
+      "raw": 5,
+      "trace": "decode-0"
+    }
+  ]
+}
+  PASS  回执查询返回同一张票
+
+==============================================================================
+# 2. 对照窗：linked 经 R 链收紧到 [3,7]；diverted 的桥接到 X，B-A 仍为 [0,8]
+==============================================================================
+  · HTTP archive 02-linked serving on http://127.0.0.1:50585
+
+→ POST http://127.0.0.1:50585/api/open
+  request body:
+{
+  "run": "linked",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "linked",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:50585/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-wide",
+  "observations": [
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-wide",
+  "run": "linked",
+  "stamp": "da9b1b6e047d5e6f678ba96260b6cdf38f07ad13fe6c57f80e0b55ac53318ed6",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:50585/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-zero",
+  "observations": [
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-zero",
+  "run": "linked",
+  "stamp": "aa784e518e061ec16325657044314f41b8a6da2219d37dcce5dffa0fe175c539",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:50585/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-bridge",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-bridge",
+  "run": "linked",
+  "stamp": "fe0311489e57c48a18e13c9129050491f0a1e73b778372895413fc2f8e1e26ec",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:50585/api/seal
+  request body:
+{
+  "run": "linked"
+}
+  <- HTTP 200
+{
+  "count": 3,
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "run": "linked"
+}
+
+→ GET http://127.0.0.1:50585/api/report?run=linked
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "bounds": {
+    "lower": {
+      "difference": 3,
+      "evidence": [
+        {
+          "band": [
+            3,
+            7
+          ],
+          "from": "B",
+          "id": "bridge",
+          "role": "lower",
+          "to": "R",
+          "weight": -3
+        },
+        {
+          "band": [
+            0,
+            0
+          ],
+          "from": "R",
+          "id": "zero",
+          "role": "lower",
+          "to": "A",
+          "weight": 0
+        }
+      ],
+      "value": -3
+    },
+    "peer": "B",
+    "primary": "A",
+    "upper": {
+      "difference": 7,
+      "evidence": [
+        {
+          "band": [
+            0,
+            0
+          ],
+          "from": "A",
+          "id": "zero",
+          "role": "upper",
+          "to": "R",
+          "weight": 0
+        },
+        {
+          "band": [
+            3,
+            7
+          ],
+          "from": "R",
+          "id": "bridge",
+          "role": "upper",
+          "to": "B",
+          "weight": 7
+        }
+      ],
+      "value": 7
+    }
+  },
+  "conflicts": [],
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "method": "counter-comparison",
+  "observations": 3,
+  "proof": [
+    "bridge",
+    "zero"
+  ],
+  "run": "linked",
+  "state": "bounded"
+}
+  PASS  linked 全部封存观测同时解释后 B-A 最紧界为 [3,7]
+  PASS  linked 紧界支持证据为 R 链上的 zero 与 bridge
+  PASS  report.bounds 给出上下界各自可核对的观测边与权值
+
+→ GET http://127.0.0.1:50585/api/strategy?run=linked
+  <- HTTP 200
+{
+  "active": null,
+  "budget": 2,
+  "latest_events": [
+    {
+      "detail": {
+        "frames": 5,
+        "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe"
+      },
+      "kind": "run-open",
+      "sequence": 1,
+      "subject": "linked"
+    },
+    {
+      "detail": {
+        "added": 1,
+        "packet": "p-wide",
+        "run": "linked",
+        "stamp": "da9b1b6e047d5e6f678ba96260b6cdf38f07ad13fe6c57f80e0b55ac53318ed6",
+        "submitted": 1
+      },
+      "kind": "packet",
+      "sequence": 2,
+      "subject": "linked"
+    },
+    {
+      "detail": {
+        "added": 1,
+        "packet": "p-zero",
+        "run": "linked",
+        "stamp": "aa784e518e061ec16325657044314f41b8a6da2219d37dcce5dffa0fe175c539",
+        "submitted": 1
+      },
+      "kind": "packet",
+      "sequence": 3,
+      "subject": "linked"
+    },
+    {
+      "detail": {
+        "added": 1,
+        "packet": "p-bridge",
+        "run": "linked",
+        "stamp": "fe0311489e57c48a18e13c9129050491f0a1e73b778372895413fc2f8e1e26ec",
+        "submitted": 1
+      },
+      "kind": "packet",
+      "sequence": 4,
+      "subject": "linked"
+    },
+    {
+      "detail": {
+        "count": 3,
+        "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+        "run": "linked"
+      },
+      "kind": "sealed",
+      "sequence": 5,
+      "subject": "linked"
+    }
+  ],
+  "peer": "B",
+  "primary": "A",
+  "recommendation": {
+    "band": [
+      3,
+      7
+    ],
+    "budget": 2,
+    "correction": 5,
+    "corrections": [
+      5
+    ],
+    "eligible": true,
+    "mode": "pair",
+    "preserves": [
+      "A/B dual tracks from the overlap watermark",
+      "Fixed integer correction 5 aligns the B scale for every proven difference"
+    ],
+    "reason": "pair-band-fits-budget",
+    "waives": [
+      "Ticks before the overlap watermark carry no B trace and cannot be delivered by this edition"
+    ]
+  },
+  "report": {
+    "band": [
+      3,
+      7
+    ],
+    "bounds": {
+      "lower": {
+        "difference": 3,
+        "evidence": [
+          {
+            "band": [
+              3,
+              7
+            ],
+            "from": "B",
+            "id": "bridge",
+            "role": "lower",
+            "to": "R",
+            "weight": -3
+          },
+          {
+            "band": [
+              0,
+              0
+            ],
+            "from": "R",
+            "id": "zero",
+            "role": "lower",
+            "to": "A",
+            "weight": 0
+          }
+        ],
+        "value": -3
+      },
+      "peer": "B",
+      "primary": "A",
+      "upper": {
+        "difference": 7,
+        "evidence": [
+          {
+            "band": [
+              0,
+              0
+            ],
+            "from": "A",
+            "id": "zero",
+            "role": "upper",
+            "to": "R",
+            "weight": 0
+          },
+          {
+            "band": [
+              3,
+              7
+            ],
+            "from": "R",
+            "id": "bridge",
+            "role": "upper",
+            "to": "B",
+            "weight": 7
+          }
+        ],
+        "value": 7
+      }
+    },
+    "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+    "proof": [
+      "bridge",
+      "zero"
+    ],
+    "state": "bounded"
+  },
+  "run": "linked"
+}
+  PASS  预算 2 下 [3,7] 唯一合规整数修正为 5
+
+→ POST http://127.0.0.1:50585/api/issue
+  request body:
+{
+  "run": "linked",
+  "edition": "linked-auto"
+}
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "correction": 5,
+  "edition": "linked-auto",
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "floor": 2,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "mode": "pair",
+  "run": "linked",
+  "stamp": "66dab4537cba2c177fbd0064062ae5bc50d0e4884001fd59f2eb4d8f446f24c9",
+  "tracks": [
+    "A",
+    "B"
+  ]
+}
+  PASS  linked 无模式签发由程序选定 pair：重叠起拍 2、修正 5、双轨
+
+→ POST http://127.0.0.1:50585/api/issue
+  request body:
+{
+  "run": "linked",
+  "edition": "second-edition",
+  "mode": "local"
+}
+  <- HTTP 409
+{
+  "code": "one-edition",
+  "message": "This run already has a published edition"
+}
+  PASS  rejected with code one-edition (got one-edition)
+  · rejection message: This run already has a published edition
+  PASS  同一运行不能再装第二份发布版
+
+→ POST http://127.0.0.1:50585/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "control-linked"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "control-linked"
+}
+
+→ POST http://127.0.0.1:50585/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 1,
+  "guard": 2,
+  "socket": "opening-reader",
+  "witnesses": []
+}
+  <- HTTP 200
+{
+  "guard": 2,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "linked",
+  "socket": "opening-reader",
+  "stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:50585/api/collect
+  request body:
+{
+  "edition": "linked-auto",
+  "reader": "viewer",
+  "request": "startup-blocked",
+  "tick": 0
+}
+  <- HTTP 409
+{
+  "code": "watermark",
+  "message": "Edition does not include the primary-only leading segment"
+}
+  PASS  rejected with code watermark (got watermark)
+  · rejection message: Edition does not include the primary-only leading segment
+
+→ GET http://127.0.0.1:50585/api/footprint?name=linked-auto
+  <- HTTP 200
+{
+  "edition": "linked-auto",
+  "floor": 2,
+  "mode": "pair",
+  "pending": [
+    2,
+    3,
+    4
+  ],
+  "stamp": "66dab4537cba2c177fbd0064062ae5bc50d0e4884001fd59f2eb4d8f446f24c9",
+  "ticks": [
+    2,
+    3,
+    4
+  ]
+}
+  PASS  pair 版足迹只含重叠窗 [2,4]，启动段 0/1 无法领取
+  · HTTP archive 03-diverted serving on http://127.0.0.1:52421
+
+→ POST http://127.0.0.1:52421/api/open
+  request body:
+{
+  "run": "diverted",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "7e1f9618ca884185175a2ffdd7266d6456d57ddaa0f3c38c4c3d7171b0b35aee",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "diverted",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:52421/api/upload
+  request body:
+{
+  "run": "diverted",
+  "packet": "p-wide",
+  "observations": [
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-wide",
+  "run": "diverted",
+  "stamp": "da9b1b6e047d5e6f678ba96260b6cdf38f07ad13fe6c57f80e0b55ac53318ed6",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:52421/api/upload
+  request body:
+{
+  "run": "diverted",
+  "packet": "p-zero",
+  "observations": [
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-zero",
+  "run": "diverted",
+  "stamp": "aa784e518e061ec16325657044314f41b8a6da2219d37dcce5dffa0fe175c539",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:52421/api/upload
+  request body:
+{
+  "run": "diverted",
+  "packet": "p-bridge",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "X",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-bridge",
+  "run": "diverted",
+  "stamp": "e82c8470fc6b880ab8bde5baeb6f2255ddafb55012942fd350b87bb1fe3a0253",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:52421/api/seal
+  request body:
+{
+  "run": "diverted"
+}
+  <- HTTP 200
+{
+  "count": 3,
+  "evidence": "de08c03a1fa1f7b75c8145d4d5242185f0470664c5e35be1b1804009417335d5",
+  "run": "diverted"
+}
+
+→ GET http://127.0.0.1:52421/api/report?run=diverted
+  <- HTTP 200
+{
+  "band": [
+    0,
+    8
+  ],
+  "bounds": {
+    "lower": {
+      "difference": 0,
+      "evidence": [
+        {
+          "band": [
+            0,
+            8
+          ],
+          "from": "B",
+          "id": "wide",
+          "role": "lower",
+          "to": "A",
+          "weight": 0
+        }
+      ],
+      "value": 0
+    },
+    "peer": "B",
+    "primary": "A",
+    "upper": {
+      "difference": 8,
+      "evidence": [
+        {
+          "band": [
+            0,
+            8
+          ],
+          "from": "A",
+          "id": "wide",
+          "role": "upper",
+          "to": "B",
+          "weight": 8
+        }
+      ],
+      "value": 8
+    }
+  },
+  "conflicts": [],
+  "evidence": "de08c03a1fa1f7b75c8145d4d5242185f0470664c5e35be1b1804009417335d5",
+  "method": "counter-comparison",
+  "observations": 3,
+  "proof": [
+    "wide"
+  ],
+  "run": "diverted",
+  "state": "bounded"
+}
+  PASS  diverted 同一直接测带 [0,8] 不被 R-X 桥收紧，B-A 仍为 [0,8]
+
+→ POST http://127.0.0.1:52421/api/issue
+  request body:
+{
+  "run": "diverted",
+  "edition": "diverted-auto"
+}
+  <- HTTP 200
+{
+  "band": null,
+  "correction": null,
+  "edition": "diverted-auto",
+  "evidence": "de08c03a1fa1f7b75c8145d4d5242185f0470664c5e35be1b1804009417335d5",
+  "floor": 0,
+  "manifest": "7e1f9618ca884185175a2ffdd7266d6456d57ddaa0f3c38c4c3d7171b0b35aee",
+  "mode": "local",
+  "run": "diverted",
+  "stamp": "80be2a138b606a3abebb77ad695bae9601ffecec76216a2bdb2d672209f3c93f",
+  "tracks": [
+    "A"
+  ]
+}
+  PASS  diverted 无模式签发：pair 修正无解，程序改选合规 local（A 轨自 0 起）
+
+→ POST http://127.0.0.1:52421/api/issue
+  request body:
+{
+  "run": "diverted",
+  "edition": "diverted-pair",
+  "mode": "pair"
+}
+  <- HTTP 409
+{
+  "code": "publish-budget",
+  "message": "Witness band is wider than the run budget; no fixed correction keeps every possible difference inside the budget"
+}
+  PASS  rejected with code publish-budget (got publish-budget)
+  · rejection message: Witness band is wider than the run budget; no fixed correction keeps every possible difference inside the budget
+
+→ POST http://127.0.0.1:52421/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "control-diverted"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "control-diverted"
+}
+
+→ POST http://127.0.0.1:52421/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "diverted",
+  "revision": 1,
+  "guard": 0,
+  "socket": "local-only"
+}
+  <- HTTP 200
+{
+  "guard": 0,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "diverted",
+  "socket": "local-only",
+  "stamp": "bf03a47bbb8547177edd0e8d8cc54bce204fccdf51e570775c88a158659ddcf6",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:52421/api/collect
+  request body:
+{
+  "edition": "diverted-auto",
+  "reader": "viewer",
+  "request": "diverted-a0",
+  "tick": 0
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "bf03a47bbb8547177edd0e8d8cc54bce204fccdf51e570775c88a158659ddcf6",
+  "correction": null,
+  "edition": "diverted-auto",
+  "edition_stamp": "80be2a138b606a3abebb77ad695bae9601ffecec76216a2bdb2d672209f3c93f",
+  "guard": 0,
+  "mode": "local",
+  "payload_stamp": "4cad0847630db215e1149384d3bb055154c4d1226221e81221ee42426da35791",
+  "reader": "viewer",
+  "request": "diverted-a0",
+  "support": {
+    "accepted": true,
+    "card_guard": 0,
+    "card_revision": 1,
+    "card_stamp": "bf03a47bbb8547177edd0e8d8cc54bce204fccdf51e570775c88a158659ddcf6",
+    "check": "single-track",
+    "reader": "viewer",
+    "usage": {
+      "mode": "local",
+      "preserves": [
+        "Emits the primary track A from window start tick 0",
+        "Matches the registered run and the actual stored primary frame"
+      ],
+      "waives": [
+        "No B correction or dual-track commitment; this edition cannot be used for A/B pair comparison"
+      ]
+    },
+    "witness_ids": []
+  },
+  "tick": 0,
+  "tracks": [
+    {
+      "aligned": 0,
+      "clock": "A",
+      "raw": 0,
+      "trace": "prefill-0"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 0]] == [['A', 0]]
+  PASS  receipt carries the edition's fixed correction
+  PASS  单轨无 B 校时承诺，guard=0 也可领，但仍匹配运行与实际片
+  · HTTP archive 04-linked-local serving on http://127.0.0.1:51265
+
+→ POST http://127.0.0.1:51265/api/open
+  request body:
+{
+  "run": "linked",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "linked",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:51265/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-wide",
+  "observations": [
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-wide",
+  "run": "linked",
+  "stamp": "da9b1b6e047d5e6f678ba96260b6cdf38f07ad13fe6c57f80e0b55ac53318ed6",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:51265/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-zero",
+  "observations": [
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-zero",
+  "run": "linked",
+  "stamp": "aa784e518e061ec16325657044314f41b8a6da2219d37dcce5dffa0fe175c539",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:51265/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-bridge",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-bridge",
+  "run": "linked",
+  "stamp": "fe0311489e57c48a18e13c9129050491f0a1e73b778372895413fc2f8e1e26ec",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:51265/api/seal
+  request body:
+{
+  "run": "linked"
+}
+  <- HTTP 200
+{
+  "count": 3,
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "run": "linked"
+}
+
+→ POST http://127.0.0.1:51265/api/issue
+  request body:
+{
+  "run": "linked",
+  "edition": "linked-only",
+  "mode": "local"
+}
+  <- HTTP 200
+{
+  "band": null,
+  "correction": null,
+  "edition": "linked-only",
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "floor": 0,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "mode": "local",
+  "run": "linked",
+  "stamp": "9175beb50e863f4db0baf1a0b547836d6e8d194b6ec06c3a8c113618c2b292c3",
+  "tracks": [
+    "A"
+  ]
+}
+  PASS  显式 mode=local 的授权路径仍可用：A 轨从启动段开始
+
+→ POST http://127.0.0.1:51265/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "local-path"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "local-path"
+}
+
+→ POST http://127.0.0.1:51265/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 1,
+  "guard": 0,
+  "socket": "local-socket"
+}
+  <- HTTP 200
+{
+  "guard": 0,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "linked",
+  "socket": "local-socket",
+  "stamp": "763ed4818606c988d5718f76463a2f108e3997ab290ddf8c2ff4da1a724135b1",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:51265/api/collect
+  request body:
+{
+  "edition": "linked-only",
+  "reader": "viewer",
+  "request": "linked-local-0",
+  "tick": 0
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "763ed4818606c988d5718f76463a2f108e3997ab290ddf8c2ff4da1a724135b1",
+  "correction": null,
+  "edition": "linked-only",
+  "edition_stamp": "9175beb50e863f4db0baf1a0b547836d6e8d194b6ec06c3a8c113618c2b292c3",
+  "guard": 0,
+  "mode": "local",
+  "payload_stamp": "f1c2d059523c62e6b0ba7b4e0b28c0f1455aef792ba5df1c3193325973a03472",
+  "reader": "viewer",
+  "request": "linked-local-0",
+  "support": {
+    "accepted": true,
+    "card_guard": 0,
+    "card_revision": 1,
+    "card_stamp": "763ed4818606c988d5718f76463a2f108e3997ab290ddf8c2ff4da1a724135b1",
+    "check": "single-track",
+    "reader": "viewer",
+    "usage": {
+      "mode": "local",
+      "preserves": [
+        "Emits the primary track A from window start tick 0",
+        "Matches the registered run and the actual stored primary frame"
+      ],
+      "waives": [
+        "No B correction or dual-track commitment; this edition cannot be used for A/B pair comparison"
+      ]
+    },
+    "witness_ids": []
+  },
+  "tick": 0,
+  "tracks": [
+    {
+      "aligned": 0,
+      "clock": "A",
+      "raw": 0,
+      "trace": "prefill-0"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 0]] == [['A', 0]]
+  PASS  receipt carries the edition's fixed correction
+
+→ POST http://127.0.0.1:51265/api/collect
+  request body:
+{
+  "edition": "linked-only",
+  "reader": "viewer",
+  "request": "linked-local-4",
+  "tick": 4
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "763ed4818606c988d5718f76463a2f108e3997ab290ddf8c2ff4da1a724135b1",
+  "correction": null,
+  "edition": "linked-only",
+  "edition_stamp": "9175beb50e863f4db0baf1a0b547836d6e8d194b6ec06c3a8c113618c2b292c3",
+  "guard": 0,
+  "mode": "local",
+  "payload_stamp": "4db95064750f039fdf4b8c0403e9bfdb8f05f22ede3494e38a89a9c89bfd4aaa",
+  "reader": "viewer",
+  "request": "linked-local-4",
+  "support": {
+    "accepted": true,
+    "card_guard": 0,
+    "card_revision": 1,
+    "card_stamp": "763ed4818606c988d5718f76463a2f108e3997ab290ddf8c2ff4da1a724135b1",
+    "check": "single-track",
+    "reader": "viewer",
+    "usage": {
+      "mode": "local",
+      "preserves": [
+        "Emits the primary track A from window start tick 0",
+        "Matches the registered run and the actual stored primary frame"
+      ],
+      "waives": [
+        "No B correction or dual-track commitment; this edition cannot be used for A/B pair comparison"
+      ]
+    },
+    "witness_ids": []
+  },
+  "tick": 4,
+  "tracks": [
+    {
+      "aligned": 4,
+      "clock": "A",
+      "raw": 4,
+      "trace": "prefill-4"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 4]] == [['A', 4]]
+  PASS  receipt carries the edition's fixed correction
+  · local 版保住：启动段 0..4 全部 A 片；放弃：A/B 两轨对拍与 B 修正承诺
+
+==============================================================================
+# 3. 采集包改切分 / 乱序 / 等值重送：统计与证据身份不变
+==============================================================================
+  · HTTP archive 05-repack serving on http://127.0.0.1:33531
+
+→ POST http://127.0.0.1:33531/api/open
+  request body:
+{
+  "run": "linked",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "linked",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:33531/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "reshard-all",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 3,
+  "packet": "reshard-all",
+  "run": "linked",
+  "stamp": "275df69ca6f1c20e67850bec1b065d03444593a2d06024a4bb6b77917309aae1",
+  "submitted": 3
+}
+
+→ POST http://127.0.0.1:33531/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "reshard-all",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 3,
+  "packet": "reshard-all",
+  "run": "linked",
+  "stamp": "275df69ca6f1c20e67850bec1b065d03444593a2d06024a4bb6b77917309aae1",
+  "submitted": 3
+}
+  PASS  同一包名等值重送原样返回运输凭证
+
+→ POST http://127.0.0.1:33531/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "reshard-again",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    },
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 0,
+  "packet": "reshard-again",
+  "run": "linked",
+  "stamp": "275df69ca6f1c20e67850bec1b065d03444593a2d06024a4bb6b77917309aae1",
+  "submitted": 3
+}
+  PASS  换切分/乱序的同一批观测按身份去重，不新增观测
+
+→ POST http://127.0.0.1:33531/api/seal
+  request body:
+{
+  "run": "linked"
+}
+  <- HTTP 200
+{
+  "count": 3,
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "run": "linked"
+}
+
+→ GET http://127.0.0.1:33531/api/report?run=linked
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "bounds": {
+    "lower": {
+      "difference": 3,
+      "evidence": [
+        {
+          "band": [
+            3,
+            7
+          ],
+          "from": "B",
+          "id": "bridge",
+          "role": "lower",
+          "to": "R",
+          "weight": -3
+        },
+        {
+          "band": [
+            0,
+            0
+          ],
+          "from": "R",
+          "id": "zero",
+          "role": "lower",
+          "to": "A",
+          "weight": 0
+        }
+      ],
+      "value": -3
+    },
+    "peer": "B",
+    "primary": "A",
+    "upper": {
+      "difference": 7,
+      "evidence": [
+        {
+          "band": [
+            0,
+            0
+          ],
+          "from": "A",
+          "id": "zero",
+          "role": "upper",
+          "to": "R",
+          "weight": 0
+        },
+        {
+          "band": [
+            3,
+            7
+          ],
+          "from": "R",
+          "id": "bridge",
+          "role": "upper",
+          "to": "B",
+          "weight": 7
+        }
+      ],
+      "value": 7
+    }
+  },
+  "conflicts": [],
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "method": "counter-comparison",
+  "observations": 3,
+  "proof": [
+    "bridge",
+    "zero"
+  ],
+  "run": "linked",
+  "state": "bounded"
+}
+  PASS  封存证据摘要与标准三包切分完全一致
+  PASS  乱序/重送后最紧差界与支持证据不变
+
+→ GET http://127.0.0.1:33531/api/upload-ledger?run=linked
+  <- HTTP 200
+{
+  "duplicate_transmissions": 3,
+  "packets": [
+    {
+      "added": 0,
+      "packet": "reshard-again",
+      "run": "linked",
+      "stamp": "275df69ca6f1c20e67850bec1b065d03444593a2d06024a4bb6b77917309aae1",
+      "submitted": 3
+    },
+    {
+      "added": 3,
+      "packet": "reshard-all",
+      "run": "linked",
+      "stamp": "275df69ca6f1c20e67850bec1b065d03444593a2d06024a4bb6b77917309aae1",
+      "submitted": 3
+    }
+  ],
+  "run": "linked",
+  "sealed": true,
+  "unique": 3
+}
+  PASS  台账唯一观测=3（实际 duplicate_transmissions=3）
+
+==============================================================================
+# 4. 合法格式的相斥观测：无共同赋值时拒签新证据版
+==============================================================================
+  · HTTP archive 06-clash serving on http://127.0.0.1:40003
+
+→ POST http://127.0.0.1:40003/api/open
+  request body:
+{
+  "run": "clash",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "66327743f6bcf5e7b1e8e7d96b3c083d81f5a1ed1e79dc9c1d2decca2681fb3e",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "clash",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:40003/api/upload
+  request body:
+{
+  "run": "clash",
+  "packet": "p-wide",
+  "observations": [
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-wide",
+  "run": "clash",
+  "stamp": "da9b1b6e047d5e6f678ba96260b6cdf38f07ad13fe6c57f80e0b55ac53318ed6",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:40003/api/upload
+  request body:
+{
+  "run": "clash",
+  "packet": "p-zero",
+  "observations": [
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-zero",
+  "run": "clash",
+  "stamp": "aa784e518e061ec16325657044314f41b8a6da2219d37dcce5dffa0fe175c539",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:40003/api/upload
+  request body:
+{
+  "run": "clash",
+  "packet": "p-bridge",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-bridge",
+  "run": "clash",
+  "stamp": "fe0311489e57c48a18e13c9129050491f0a1e73b778372895413fc2f8e1e26ec",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:40003/api/upload
+  request body:
+{
+  "run": "clash",
+  "packet": "p-clash",
+  "observations": [
+    {
+      "id": "clash-direct",
+      "from": "A",
+      "to": "B",
+      "band": [
+        10,
+        12
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-clash",
+  "run": "clash",
+  "stamp": "40838818f031738d78c1a40075e0b924d867d02d6c6e14768d720674a1449ceb",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:40003/api/seal
+  request body:
+{
+  "run": "clash"
+}
+  <- HTTP 200
+{
+  "count": 4,
+  "evidence": "30f06a03fad1b68362eda1256f7cbd4b9541a4fa91e513d4d82b65cf1fb2a2a6",
+  "run": "clash"
+}
+
+→ GET http://127.0.0.1:40003/api/report?run=clash
+  <- HTTP 200
+{
+  "band": null,
+  "bounds": null,
+  "conflicts": [
+    {
+      "cycle": [
+        {
+          "band": [
+            0,
+            8
+          ],
+          "from": "A",
+          "id": "wide",
+          "role": "upper",
+          "to": "B",
+          "weight": 8
+        },
+        {
+          "band": [
+            10,
+            12
+          ],
+          "from": "B",
+          "id": "clash-direct",
+          "role": "lower",
+          "to": "A",
+          "weight": -10
+        }
+      ],
+      "weight": -2
+    }
+  ],
+  "evidence": "30f06a03fad1b68362eda1256f7cbd4b9541a4fa91e513d4d82b65cf1fb2a2a6",
+  "method": "counter-comparison",
+  "observations": 4,
+  "proof": [
+    "clash-direct",
+    "wide"
+  ],
+  "run": "clash",
+  "state": "incompatible"
+}
+  PASS  任意钟观测矛盾被全局负环检出，状态 incompatible，不给单边数值
+  PASS  矛盾证据链可查：proof=['clash-direct', 'wide']
+
+→ POST http://127.0.0.1:40003/api/issue
+  request body:
+{
+  "run": "clash",
+  "edition": "clash-auto"
+}
+  <- HTTP 409
+{
+  "code": "no-model",
+  "message": "Conflicting evidence cannot support a publication"
+}
+  PASS  rejected with code no-model (got no-model)
+  · rejection message: Conflicting evidence cannot support a publication
+
+→ POST http://127.0.0.1:40003/api/issue
+  request body:
+{
+  "run": "clash",
+  "edition": "clash-local",
+  "mode": "local"
+}
+  <- HTTP 409
+{
+  "code": "no-model",
+  "message": "Conflicting evidence cannot support a publication"
+}
+  PASS  rejected with code no-model (got no-model)
+  · rejection message: Conflicting evidence cannot support a publication
+  · 冲突已随封存延用：重新打开该档案签发仍被拒绝（见后续独立进程重放）
+
+==============================================================================
+# 5. 正确进口：remote-edition 装入只登记清册的运行，守差可接受/不可接受
+==============================================================================
+  · HTTP archive 07-remote-good serving on http://127.0.0.1:53635
+
+→ POST http://127.0.0.1:53635/api/open
+  request body:
+{
+  "run": "linked",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "linked",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:53635/api/attach
+  request body:
+{
+  "run": "linked",
+  "ticket": {
+    "edition": "remote",
+    "run": "linked",
+    "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+    "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+    "mode": "pair",
+    "floor": 2,
+    "tracks": [
+      "A",
+      "B"
+    ],
+    "band": [
+      3,
+      7
+    ],
+    "correction": 5,
+    "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263"
+  }
+}
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "correction": 5,
+  "edition": "remote",
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "floor": 2,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "mode": "pair",
+  "run": "linked",
+  "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263",
+  "tracks": [
+    "A",
+    "B"
+  ]
+}
+  PASS  兼容双轨工件按稳定摘要校验后原样装入
+
+→ POST http://127.0.0.1:53635/api/attach
+  request body:
+{
+  "run": "linked",
+  "ticket": {
+    "edition": "remote",
+    "run": "linked",
+    "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+    "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+    "mode": "pair",
+    "floor": 2,
+    "tracks": [
+      "A",
+      "B"
+    ],
+    "band": [
+      3,
+      7
+    ],
+    "correction": 5,
+    "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263"
+  }
+}
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "correction": 5,
+  "edition": "remote",
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "floor": 2,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "mode": "pair",
+  "run": "linked",
+  "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263",
+  "tracks": [
+    "A",
+    "B"
+  ]
+}
+  PASS  重复进口幂等
+
+→ GET http://127.0.0.1:53635/api/footprint?name=remote
+  <- HTTP 200
+{
+  "edition": "remote",
+  "floor": 2,
+  "mode": "pair",
+  "pending": [
+    2,
+    3,
+    4
+  ],
+  "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263",
+  "ticks": [
+    2,
+    3,
+    4
+  ]
+}
+  PASS  进口版足迹 floor=2，待领 [2,3,4]
+
+→ POST http://127.0.0.1:53635/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "remote-desk"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "remote-desk"
+}
+
+→ POST http://127.0.0.1:53635/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 1,
+  "guard": 2,
+  "socket": "opening-reader",
+  "witnesses": []
+}
+  <- HTTP 200
+{
+  "guard": 2,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "linked",
+  "socket": "opening-reader",
+  "stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:53635/api/collect
+  request body:
+{
+  "edition": "remote",
+  "reader": "viewer",
+  "request": "remote-opening-1",
+  "tick": 2
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "correction": 5,
+  "edition": "remote",
+  "edition_stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "25a6f96db45f693371114d807ff0d6e1077963e8e8ea9e1c798517f46aa186f2",
+  "reader": "viewer",
+  "request": "remote-opening-1",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "remote",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 2,
+  "tracks": [
+    {
+      "aligned": 2,
+      "clock": "A",
+      "raw": 2,
+      "trace": "prefill-2"
+    },
+    {
+      "aligned": 2,
+      "clock": "B",
+      "raw": 7,
+      "trace": "decode-2"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 2], ['B', 2]] == [['A', 2], ['B', 2]]
+  PASS  receipt carries the edition's fixed correction
+  PASS  opening 卡守差 2 恰好覆盖版内 [3,7]×修正5 的最坏残差 2
+  · HTTP archive 08-remote-bad serving on http://127.0.0.1:57343
+
+→ POST http://127.0.0.1:57343/api/open
+  request body:
+{
+  "run": "linked",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "linked",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:57343/api/attach
+  request body:
+{
+  "run": "linked",
+  "ticket": {
+    "edition": "remote",
+    "run": "linked",
+    "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+    "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+    "mode": "pair",
+    "floor": 2,
+    "tracks": [
+      "A",
+      "B"
+    ],
+    "band": [
+      3,
+      7
+    ],
+    "correction": 5,
+    "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263"
+  }
+}
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "correction": 5,
+  "edition": "remote",
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "floor": 2,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "mode": "pair",
+  "run": "linked",
+  "stamp": "78826644148ade3adeb499143dac11aa76386d7417e5a17cab2d53839f6af263",
+  "tracks": [
+    "A",
+    "B"
+  ]
+}
+
+→ POST http://127.0.0.1:57343/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "remote-desk-bad"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "remote-desk-bad"
+}
+
+→ POST http://127.0.0.1:57343/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 1,
+  "guard": 1,
+  "socket": "weak-guard",
+  "witnesses": []
+}
+  <- HTTP 200
+{
+  "guard": 1,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "linked",
+  "socket": "weak-guard",
+  "stamp": "d54fa16b3a3b7d342aa43a3452582432398a5bef14bf3947b8446c11ac3eb130",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:57343/api/collect
+  request body:
+{
+  "edition": "remote",
+  "reader": "viewer",
+  "request": "remote-weak-1",
+  "tick": 2
+}
+  <- HTTP 409
+{
+  "code": "reader-guard",
+  "detail": {
+    "accepted": false,
+    "card_guard": 1,
+    "card_revision": 1,
+    "card_stamp": "d54fa16b3a3b7d342aa43a3452582432398a5bef14bf3947b8446c11ac3eb130",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "remote",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "message": "Card viewer revision 1 guard 1 cannot support correction 5 over effective difference [3, 7]: worst corrected residual 2"
+}
+  PASS  rejected with code reader-guard (got reader-guard)
+  · rejection message: Card viewer revision 1 guard 1 cannot support correction 5 over effective difference [3, 7]: worst corrected residual 2
+  PASS  守差 1 无法支持修正 5（原差界最坏残差 2），拒绝细节随错误返回
+
+→ GET http://127.0.0.1:57343/api/collected?edition=remote
+  <- HTTP 200
+{
+  "by_card": [],
+  "count": 0,
+  "edition": "remote",
+  "more": false,
+  "receipts": []
+}
+  PASS  不可接受守差：不留任何领片记录
+
+→ GET http://127.0.0.1:57343/api/status?edition=remote&tick=2
+  <- HTTP 200
+{
+  "edition": "remote",
+  "receipt": null,
+  "rejections": [
+    {
+      "code": "reader-guard",
+      "detail": {
+        "accepted": false,
+        "card_guard": 1,
+        "card_revision": 1,
+        "card_stamp": "d54fa16b3a3b7d342aa43a3452582432398a5bef14bf3947b8446c11ac3eb130",
+        "check": "pair-guard",
+        "correction": 5,
+        "edition": "remote",
+        "edition_band": [
+          3,
+          7
+        ],
+        "effective_band": [
+          3,
+          7
+        ],
+        "out_of_pair_witnesses": [],
+        "required_guard": 2,
+        "usage": {
+          "mode": "pair",
+          "preserves": [
+            "Emits both published tracks A and B for ticks >= 2",
+            "Aligns the B scale with the fixed correction 5"
+          ],
+          "waives": [
+            "Leading segment ticks [0, 1] has no B trace in this edition"
+          ]
+        },
+        "witness_ids": [],
+        "witnesses": [],
+        "worst_residual": 2
+      },
+      "message": "Card viewer revision 1 guard 1 cannot support correction 5 over effective difference [3, 7]: worst corrected residual 2",
+      "reader": "viewer",
+      "request": "remote-weak-1",
+      "tick": 2
+    }
+  ],
+  "tick": 2
+}
+  PASS  正常入口 status 可查拒收原因，且无票
+
+→ GET http://127.0.0.1:57343/api/inventory
+  <- HTTP 200
+{
+  "tables": {
+    "editions": 1,
+    "observations": 0,
+    "packets": 0,
+    "profiles": 1,
+    "readers": 1,
+    "receipts": 0,
+    "runs": 1,
+    "seals": 0
+  }
+}
+  PASS  台账 receipts 表为 0
+
+==============================================================================
+# 6. 一次换卡续领（独立档案）：middle 可续，right 被守差拦下；重启原票不变
+==============================================================================
+  · HTTP archive 09-swap-middle serving on http://127.0.0.1:59183
+
+→ POST http://127.0.0.1:59183/api/open
+  request body:
+{
+  "run": "linked",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "linked",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:59183/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-wide",
+  "observations": [
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-wide",
+  "run": "linked",
+  "stamp": "da9b1b6e047d5e6f678ba96260b6cdf38f07ad13fe6c57f80e0b55ac53318ed6",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:59183/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-zero",
+  "observations": [
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-zero",
+  "run": "linked",
+  "stamp": "aa784e518e061ec16325657044314f41b8a6da2219d37dcce5dffa0fe175c539",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:59183/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-bridge",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-bridge",
+  "run": "linked",
+  "stamp": "fe0311489e57c48a18e13c9129050491f0a1e73b778372895413fc2f8e1e26ec",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:59183/api/seal
+  request body:
+{
+  "run": "linked"
+}
+  <- HTTP 200
+{
+  "count": 3,
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "run": "linked"
+}
+
+→ POST http://127.0.0.1:59183/api/issue
+  request body:
+{
+  "run": "linked",
+  "edition": "linked-pair"
+}
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "correction": 5,
+  "edition": "linked-pair",
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "floor": 2,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "mode": "pair",
+  "run": "linked",
+  "stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "tracks": [
+    "A",
+    "B"
+  ]
+}
+  PASS  09-swap-middle: 修复后的校时把 linked 签成 c=5 双轨版
+
+→ POST http://127.0.0.1:59183/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "station-09-swap-middle"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "station-09-swap-middle"
+}
+
+→ POST http://127.0.0.1:59183/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 1,
+  "guard": 2,
+  "socket": "opening-reader",
+  "witnesses": []
+}
+  <- HTTP 200
+{
+  "guard": 2,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "linked",
+  "socket": "opening-reader",
+  "stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:59183/api/collect
+  request body:
+{
+  "edition": "linked-pair",
+  "reader": "viewer",
+  "request": "opening-1",
+  "tick": 2
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "0fa0f1821b0d03dd572b195297b5a7e717965b34de83db087d72d77486e71f5e",
+  "reader": "viewer",
+  "request": "opening-1",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 2,
+  "tracks": [
+    {
+      "aligned": 2,
+      "clock": "A",
+      "raw": 2,
+      "trace": "prefill-2"
+    },
+    {
+      "aligned": 2,
+      "clock": "B",
+      "raw": 7,
+      "trace": "decode-2"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 2], ['B', 2]] == [['A', 2], ['B', 2]]
+  PASS  receipt carries the edition's fixed correction
+  PASS  09-swap-middle: opening 卡（rev1, guard2, 无新比测）领出首片 tick2
+
+→ POST http://127.0.0.1:59183/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 2,
+  "guard": 1,
+  "socket": "middle-reader",
+  "witnesses": [
+    {
+      "id": "cold-middle-reader",
+      "from": "A",
+      "to": "B",
+      "band": [
+        4,
+        6
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "guard": 1,
+  "reader": "viewer",
+  "revision": 2,
+  "run": "linked",
+  "socket": "middle-reader",
+  "stamp": "eb9e735e1074919e24140a98a99eb875eb19d80ff2eafd8bb09e0143beae4588",
+  "witnesses": [
+    {
+      "band": [
+        4,
+        6
+      ],
+      "from": "A",
+      "id": "cold-middle-reader",
+      "to": "B"
+    }
+  ]
+}
+
+→ POST http://127.0.0.1:59183/api/collect
+  request body:
+{
+  "edition": "linked-pair",
+  "reader": "viewer",
+  "request": "middle-next",
+  "tick": 3
+}
+  <- HTTP 200
+{
+  "card_revision": 2,
+  "card_stamp": "eb9e735e1074919e24140a98a99eb875eb19d80ff2eafd8bb09e0143beae4588",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 1,
+  "mode": "pair",
+  "payload_stamp": "563e35ebdbcd9faa680ce786adb5c36c14b17dfe7b1b38c233b45c5c62f0b3fe",
+  "reader": "viewer",
+  "request": "middle-next",
+  "support": {
+    "accepted": true,
+    "card_guard": 1,
+    "card_revision": 2,
+    "card_stamp": "eb9e735e1074919e24140a98a99eb875eb19d80ff2eafd8bb09e0143beae4588",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      4,
+      6
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 1,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [
+      "cold-middle-reader"
+    ],
+    "witnesses": [
+      {
+        "band": [
+          4,
+          6
+        ],
+        "from": "A",
+        "id": "cold-middle-reader",
+        "oriented_band": [
+          4,
+          6
+        ],
+        "to": "B"
+      }
+    ],
+    "worst_residual": 1
+  },
+  "tick": 3,
+  "tracks": [
+    {
+      "aligned": 3,
+      "clock": "A",
+      "raw": 3,
+      "trace": "prefill-3"
+    },
+    {
+      "aligned": 3,
+      "clock": "B",
+      "raw": 8,
+      "trace": "decode-3"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 3], ['B', 3]] == [['A', 3], ['B', 3]]
+  PASS  receipt carries the edition's fixed correction
+  PASS  middle 卡 rev2 续领 tick3：修正量仍为版内固定值 5，坐标未重算
+  PASS  middle 新比测 [4,6] 收窄有效差界，最坏残差 1 ≤ 卡守差 1，可续领
+
+→ POST http://127.0.0.1:59183/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 3,
+  "guard": 2,
+  "socket": "after-middle",
+  "witnesses": []
+}
+  <- HTTP 200
+{
+  "guard": 2,
+  "reader": "viewer",
+  "revision": 3,
+  "run": "linked",
+  "socket": "after-middle",
+  "stamp": "6d4f69d8f994fc934542d1d74bf92fd7d238377fe4e41cbadb8c5cf294ad13e0",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:59183/api/collect
+  request body:
+{
+  "edition": "linked-pair",
+  "reader": "viewer",
+  "request": "middle-tick4",
+  "tick": 4
+}
+  <- HTTP 200
+{
+  "card_revision": 3,
+  "card_stamp": "6d4f69d8f994fc934542d1d74bf92fd7d238377fe4e41cbadb8c5cf294ad13e0",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "3e3b423f33547f30756d429258f3142ca88f52795b716c90346585f1e803f9f8",
+  "reader": "viewer",
+  "request": "middle-tick4",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 3,
+    "card_stamp": "6d4f69d8f994fc934542d1d74bf92fd7d238377fe4e41cbadb8c5cf294ad13e0",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 4,
+  "tracks": [
+    {
+      "aligned": 4,
+      "clock": "A",
+      "raw": 4,
+      "trace": "prefill-4"
+    },
+    {
+      "aligned": 4,
+      "clock": "B",
+      "raw": 9,
+      "trace": "decode-4"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 4], ['B', 4]] == [['A', 4], ['B', 4]]
+  PASS  receipt carries the edition's fixed correction
+  PASS  换卡后其观测不自动转移：无新比测的 rev3 按版内原差界 [3,7] 校验
+
+→ POST http://127.0.0.1:59183/api/collect
+  request body:
+{
+  "edition": "linked-pair",
+  "reader": "viewer",
+  "request": "opening-1",
+  "tick": 2
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "0fa0f1821b0d03dd572b195297b5a7e717965b34de83db087d72d77486e71f5e",
+  "reader": "viewer",
+  "request": "opening-1",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 2,
+  "tracks": [
+    {
+      "aligned": 2,
+      "clock": "A",
+      "raw": 2,
+      "trace": "prefill-2"
+    },
+    {
+      "aligned": 2,
+      "clock": "B",
+      "raw": 7,
+      "trace": "decode-2"
+    }
+  ]
+}
+  PASS  重启/换卡后用原请求号再请首片，返回同一张 opening 票（rev1）
+
+→ GET http://127.0.0.1:59183/api/receipt?request=opening-1
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "0fa0f1821b0d03dd572b195297b5a7e717965b34de83db087d72d77486e71f5e",
+  "reader": "viewer",
+  "request": "opening-1",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 2,
+  "tracks": [
+    {
+      "aligned": 2,
+      "clock": "A",
+      "raw": 2,
+      "trace": "prefill-2"
+    },
+    {
+      "aligned": 2,
+      "clock": "B",
+      "raw": 7,
+      "trace": "decode-2"
+    }
+  ]
+}
+  PASS  正常入口 receipt?request=opening-1 复查到原票
+
+→ GET http://127.0.0.1:59183/api/reader-card?reader=viewer&revision=2
+  <- HTTP 200
+{
+  "guard": 1,
+  "reader": "viewer",
+  "revision": 2,
+  "run": "linked",
+  "socket": "middle-reader",
+  "stamp": "eb9e735e1074919e24140a98a99eb875eb19d80ff2eafd8bb09e0143beae4588",
+  "witness_ids": [
+    "cold-middle-reader"
+  ],
+  "witnesses": [
+    {
+      "band": [
+        4,
+        6
+      ],
+      "from": "A",
+      "id": "cold-middle-reader",
+      "to": "B"
+    }
+  ]
+}
+  PASS  读卡编号与发布编号分别可查：middle 比测只挂在 rev2 卡上
+  · HTTP archive 10-swap-right serving on http://127.0.0.1:40675
+
+→ POST http://127.0.0.1:40675/api/open
+  request body:
+{
+  "run": "linked",
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "primary": "A",
+  "peer": "B",
+  "window": [
+    0,
+    4
+  ],
+  "budget": 2,
+  "overlap": 2,
+  "frames": [
+    {
+      "tick": 0,
+      "tracks": {
+        "A": {
+          "counter": 0,
+          "trace": "prefill-0"
+        }
+      }
+    },
+    {
+      "tick": 1,
+      "tracks": {
+        "A": {
+          "counter": 1,
+          "trace": "prefill-1"
+        }
+      }
+    },
+    {
+      "tick": 2,
+      "tracks": {
+        "A": {
+          "counter": 2,
+          "trace": "prefill-2"
+        },
+        "B": {
+          "counter": 7,
+          "trace": "decode-2"
+        }
+      }
+    },
+    {
+      "tick": 3,
+      "tracks": {
+        "A": {
+          "counter": 3,
+          "trace": "prefill-3"
+        },
+        "B": {
+          "counter": 8,
+          "trace": "decode-3"
+        }
+      }
+    },
+    {
+      "tick": 4,
+      "tracks": {
+        "A": {
+          "counter": 4,
+          "trace": "prefill-4"
+        },
+        "B": {
+          "counter": 9,
+          "trace": "decode-4"
+        }
+      }
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "budget": 2,
+  "clocks": [
+    "A",
+    "B",
+    "R",
+    "X"
+  ],
+  "frame_count": 5,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "overlap": 2,
+  "peer": "B",
+  "primary": "A",
+  "run": "linked",
+  "window": [
+    0,
+    4
+  ]
+}
+
+→ POST http://127.0.0.1:40675/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-wide",
+  "observations": [
+    {
+      "id": "wide",
+      "from": "A",
+      "to": "B",
+      "band": [
+        0,
+        8
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-wide",
+  "run": "linked",
+  "stamp": "da9b1b6e047d5e6f678ba96260b6cdf38f07ad13fe6c57f80e0b55ac53318ed6",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:40675/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-zero",
+  "observations": [
+    {
+      "id": "zero",
+      "from": "A",
+      "to": "R",
+      "band": [
+        0,
+        0
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-zero",
+  "run": "linked",
+  "stamp": "aa784e518e061ec16325657044314f41b8a6da2219d37dcce5dffa0fe175c539",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:40675/api/upload
+  request body:
+{
+  "run": "linked",
+  "packet": "p-bridge",
+  "observations": [
+    {
+      "id": "bridge",
+      "from": "R",
+      "to": "B",
+      "band": [
+        3,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "added": 1,
+  "packet": "p-bridge",
+  "run": "linked",
+  "stamp": "fe0311489e57c48a18e13c9129050491f0a1e73b778372895413fc2f8e1e26ec",
+  "submitted": 1
+}
+
+→ POST http://127.0.0.1:40675/api/seal
+  request body:
+{
+  "run": "linked"
+}
+  <- HTTP 200
+{
+  "count": 3,
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "run": "linked"
+}
+
+→ POST http://127.0.0.1:40675/api/issue
+  request body:
+{
+  "run": "linked",
+  "edition": "linked-pair"
+}
+  <- HTTP 200
+{
+  "band": [
+    3,
+    7
+  ],
+  "correction": 5,
+  "edition": "linked-pair",
+  "evidence": "7c99d1d947a84680d4963380863b5933432707fb5428b399b5876c895a713037",
+  "floor": 2,
+  "manifest": "58efb3da89afd5ad6c1e505a2a6fa44f06a74c2b84e88726c58a33b27c8faffe",
+  "mode": "pair",
+  "run": "linked",
+  "stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "tracks": [
+    "A",
+    "B"
+  ]
+}
+  PASS  10-swap-right: 修复后的校时把 linked 签成 c=5 双轨版
+
+→ POST http://127.0.0.1:40675/api/connect
+  request body:
+{
+  "reader": "viewer",
+  "station": "station-10-swap-right"
+}
+  <- HTTP 200
+{
+  "reader": "viewer",
+  "station": "station-10-swap-right"
+}
+
+→ POST http://127.0.0.1:40675/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 1,
+  "guard": 2,
+  "socket": "opening-reader",
+  "witnesses": []
+}
+  <- HTTP 200
+{
+  "guard": 2,
+  "reader": "viewer",
+  "revision": 1,
+  "run": "linked",
+  "socket": "opening-reader",
+  "stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "witnesses": []
+}
+
+→ POST http://127.0.0.1:40675/api/collect
+  request body:
+{
+  "edition": "linked-pair",
+  "reader": "viewer",
+  "request": "opening-1",
+  "tick": 2
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "0fa0f1821b0d03dd572b195297b5a7e717965b34de83db087d72d77486e71f5e",
+  "reader": "viewer",
+  "request": "opening-1",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 2,
+  "tracks": [
+    {
+      "aligned": 2,
+      "clock": "A",
+      "raw": 2,
+      "trace": "prefill-2"
+    },
+    {
+      "aligned": 2,
+      "clock": "B",
+      "raw": 7,
+      "trace": "decode-2"
+    }
+  ]
+}
+  PASS  aligned tracks [['A', 2], ['B', 2]] == [['A', 2], ['B', 2]]
+  PASS  receipt carries the edition's fixed correction
+  PASS  10-swap-right: opening 卡（rev1, guard2, 无新比测）领出首片 tick2
+
+→ POST http://127.0.0.1:40675/api/slide
+  request body:
+{
+  "reader": "viewer",
+  "run": "linked",
+  "revision": 2,
+  "guard": 1,
+  "socket": "right-reader",
+  "witnesses": [
+    {
+      "id": "cold-right-reader",
+      "from": "A",
+      "to": "B",
+      "band": [
+        6,
+        7
+      ]
+    }
+  ]
+}
+  <- HTTP 200
+{
+  "guard": 1,
+  "reader": "viewer",
+  "revision": 2,
+  "run": "linked",
+  "socket": "right-reader",
+  "stamp": "9c782f449cc824f1358355377a8c372aacbea7e5cd75b47dee28ba34d1b9ec84",
+  "witnesses": [
+    {
+      "band": [
+        6,
+        7
+      ],
+      "from": "A",
+      "id": "cold-right-reader",
+      "to": "B"
+    }
+  ]
+}
+
+→ POST http://127.0.0.1:40675/api/collect
+  request body:
+{
+  "edition": "linked-pair",
+  "reader": "viewer",
+  "request": "right-next",
+  "tick": 3
+}
+  <- HTTP 409
+{
+  "code": "reader-guard",
+  "detail": {
+    "accepted": false,
+    "card_guard": 1,
+    "card_revision": 2,
+    "card_stamp": "9c782f449cc824f1358355377a8c372aacbea7e5cd75b47dee28ba34d1b9ec84",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      6,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [
+      "cold-right-reader"
+    ],
+    "witnesses": [
+      {
+        "band": [
+          6,
+          7
+        ],
+        "from": "A",
+        "id": "cold-right-reader",
+        "oriented_band": [
+          6,
+          7
+        ],
+        "to": "B"
+      }
+    ],
+    "worst_residual": 2
+  },
+  "message": "Card viewer revision 2 guard 1 cannot support correction 5 over effective difference [6, 7]: worst corrected residual 2"
+}
+  PASS  rejected with code reader-guard (got reader-guard)
+  · rejection message: Card viewer revision 2 guard 1 cannot support correction 5 over effective difference [6, 7]: worst corrected residual 2
+  PASS  right 新比测 [6,7] 与原版界相交后，固定修正 5 的最坏残差 2 > 守差 1
+
+→ GET http://127.0.0.1:40675/api/status?edition=linked-pair&tick=3
+  <- HTTP 200
+{
+  "edition": "linked-pair",
+  "receipt": null,
+  "rejections": [
+    {
+      "code": "reader-guard",
+      "detail": {
+        "accepted": false,
+        "card_guard": 1,
+        "card_revision": 2,
+        "card_stamp": "9c782f449cc824f1358355377a8c372aacbea7e5cd75b47dee28ba34d1b9ec84",
+        "check": "pair-guard",
+        "correction": 5,
+        "edition": "linked-pair",
+        "edition_band": [
+          3,
+          7
+        ],
+        "effective_band": [
+          6,
+          7
+        ],
+        "out_of_pair_witnesses": [],
+        "required_guard": 2,
+        "usage": {
+          "mode": "pair",
+          "preserves": [
+            "Emits both published tracks A and B for ticks >= 2",
+            "Aligns the B scale with the fixed correction 5"
+          ],
+          "waives": [
+            "Leading segment ticks [0, 1] has no B trace in this edition"
+          ]
+        },
+        "witness_ids": [
+          "cold-right-reader"
+        ],
+        "witnesses": [
+          {
+            "band": [
+              6,
+              7
+            ],
+            "from": "A",
+            "id": "cold-right-reader",
+            "oriented_band": [
+              6,
+              7
+            ],
+            "to": "B"
+          }
+        ],
+        "worst_residual": 2
+      },
+      "message": "Card viewer revision 2 guard 1 cannot support correction 5 over effective difference [6, 7]: worst corrected residual 2",
+      "reader": "viewer",
+      "request": "right-next",
+      "tick": 3
+    }
+  ],
+  "tick": 3
+}
+  PASS  right 下一片拒收原因可经 status 正常入口验证，且无领片记录
+
+→ GET http://127.0.0.1:40675/api/collected?edition=linked-pair
+  <- HTTP 200
+{
+  "by_card": [
+    {
+      "reader": "viewer",
+      "revision": 1,
+      "ticks": [
+        2
+      ]
+    }
+  ],
+  "count": 1,
+  "edition": "linked-pair",
+  "more": false,
+  "receipts": [
+    {
+      "card_revision": 1,
+      "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+      "correction": 5,
+      "edition": "linked-pair",
+      "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+      "guard": 2,
+      "mode": "pair",
+      "payload_stamp": "0fa0f1821b0d03dd572b195297b5a7e717965b34de83db087d72d77486e71f5e",
+      "reader": "viewer",
+      "request": "opening-1",
+      "support": {
+        "accepted": true,
+        "card_guard": 2,
+        "card_revision": 1,
+        "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+        "check": "pair-guard",
+        "correction": 5,
+        "edition": "linked-pair",
+        "edition_band": [
+          3,
+          7
+        ],
+        "effective_band": [
+          3,
+          7
+        ],
+        "out_of_pair_witnesses": [],
+        "required_guard": 2,
+        "usage": {
+          "mode": "pair",
+          "preserves": [
+            "Emits both published tracks A and B for ticks >= 2",
+            "Aligns the B scale with the fixed correction 5"
+          ],
+          "waives": [
+            "Leading segment ticks [0, 1] has no B trace in this edition"
+          ]
+        },
+        "witness_ids": [],
+        "witnesses": [],
+        "worst_residual": 2
+      },
+      "tick": 2,
+      "tracks": [
+        {
+          "aligned": 2,
+          "clock": "A",
+          "raw": 2,
+          "trace": "prefill-2"
+        },
+        {
+          "aligned": 2,
+          "clock": "B",
+          "raw": 7,
+          "trace": "decode-2"
+        }
+      ]
+    }
+  ]
+}
+  PASS  right 档案只有 opening 首片一张实物收片
+
+→ POST http://127.0.0.1:40675/api/collect
+  request body:
+{
+  "edition": "linked-pair",
+  "reader": "viewer",
+  "request": "opening-1",
+  "tick": 2
+}
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "0fa0f1821b0d03dd572b195297b5a7e717965b34de83db087d72d77486e71f5e",
+  "reader": "viewer",
+  "request": "opening-1",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 2,
+  "tracks": [
+    {
+      "aligned": 2,
+      "clock": "A",
+      "raw": 2,
+      "trace": "prefill-2"
+    },
+    {
+      "aligned": 2,
+      "clock": "B",
+      "raw": 7,
+      "trace": "decode-2"
+    }
+  ]
+}
+  PASS  right 档案重启后原请求号仍给回同一张首片票
+
+→ GET http://127.0.0.1:40675/api/receipt?request=opening-1
+  <- HTTP 200
+{
+  "card_revision": 1,
+  "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+  "correction": 5,
+  "edition": "linked-pair",
+  "edition_stamp": "b5e14d1d37cce3055b99f37de35c49f1dfd2a232adbeacfa0fc033e273a90497",
+  "guard": 2,
+  "mode": "pair",
+  "payload_stamp": "0fa0f1821b0d03dd572b195297b5a7e717965b34de83db087d72d77486e71f5e",
+  "reader": "viewer",
+  "request": "opening-1",
+  "support": {
+    "accepted": true,
+    "card_guard": 2,
+    "card_revision": 1,
+    "card_stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+    "check": "pair-guard",
+    "correction": 5,
+    "edition": "linked-pair",
+    "edition_band": [
+      3,
+      7
+    ],
+    "effective_band": [
+      3,
+      7
+    ],
+    "out_of_pair_witnesses": [],
+    "required_guard": 2,
+    "usage": {
+      "mode": "pair",
+      "preserves": [
+        "Emits both published tracks A and B for ticks >= 2",
+        "Aligns the B scale with the fixed correction 5"
+      ],
+      "waives": [
+        "Leading segment ticks [0, 1] has no B trace in this edition"
+      ]
+    },
+    "witness_ids": [],
+    "witnesses": [],
+    "worst_residual": 2
+  },
+  "tick": 2,
+  "tracks": [
+    {
+      "aligned": 2,
+      "clock": "A",
+      "raw": 2,
+      "trace": "prefill-2"
+    },
+    {
+      "aligned": 2,
+      "clock": "B",
+      "raw": 7,
+      "trace": "decode-2"
+    }
+  ]
+}
+  PASS  receipt 入口复查 right 档案首片原票一致
+
+→ GET http://127.0.0.1:40675/api/reader-history?reader=viewer
+  <- HTTP 200
+{
+  "cards": [
+    {
+      "guard": 2,
+      "reader": "viewer",
+      "revision": 1,
+      "run": "linked",
+      "socket": "opening-reader",
+      "stamp": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+      "witnesses": []
+    },
+    {
+      "guard": 1,
+      "reader": "viewer",
+      "revision": 2,
+      "run": "linked",
+      "socket": "right-reader",
+      "stamp": "9c782f449cc824f1358355377a8c372aacbea7e5cd75b47dee28ba34d1b9ec84",
+      "witnesses": [
+        {
+          "band": [
+            6,
+            7
+          ],
+          "from": "A",
+          "id": "cold-right-reader",
+          "to": "B"
+        }
+      ]
+    }
+  ],
+  "reader": "viewer"
+}
+  PASS  同一读卡机修订顺序 [1 opening, 2 right] 完整留痕
+
+→ GET http://127.0.0.1:40675/api/events?subject=linked-pair&limit=50
+  <- HTTP 200
+{
+  "events": [
+    {
+      "detail": {
+        "card": "384def65eb34861f3342cfd33fe1113e48e14e7d76d99301a84e0d2c3a86de0e",
+        "card_revision": 1,
+        "guard": 2,
+        "mode": "pair",
+        "receipt": "opening-1",
+        "tick": 2
+      },
+      "kind": "slice",
+      "sequence": 9,
+      "subject": "linked-pair"
+    },
+    {
+      "detail": {
+        "code": "reader-guard",
+        "detail": {
+          "accepted": false,
+          "card_guard": 1,
+          "card_revision": 2,
+          "card_stamp": "9c782f449cc824f1358355377a8c372aacbea7e5cd75b47dee28ba34d1b9ec84",
+          "check": "pair-guard",
+          "correction": 5,
+          "edition": "linked-pair",
+          "edition_band": [
+            3,
+            7
+          ],
+          "effective_band": [
+            6,
+            7
+          ],
+          "out_of_pair_witnesses": [],
+          "required_guard": 2,
+          "usage": {
+            "mode": "pair",
+            "preserves": [
+              "Emits both published tracks A and B for ticks >= 2",
+              "Aligns the B scale with the fixed correction 5"
+            ],
+            "waives": [
+              "Leading segment ticks [0, 1] has no B trace in this edition"
+            ]
+          },
+          "witness_ids": [
+            "cold-right-reader"
+          ],
+          "witnesses": [
+            {
+              "band": [
+                6,
+                7
+              ],
+              "from": "A",
+              "id": "cold-right-reader",
+              "oriented_band": [
+                6,
+                7
+              ],
+              "to": "B"
+            }
+          ],
+          "worst_residual": 2
+        },
+        "message": "Card viewer revision 2 guard 1 cannot support correction 5 over effective difference [6, 7]: worst corrected residual 2",
+        "reader": "viewer",
+        "request": "right-next",
+        "tick": 3
+      },
+      "kind": "slice-reject",
+      "sequence": 11,
+      "subject": "linked-pair"
+    }
+  ],
+  "next": 11
+}
+  PASS  顺序日志同时保留首片交付与换卡拒收
+
+==============================================================================
+# ALL CHECKS PASSED — 76 assertions on backend=http
+==============================================================================

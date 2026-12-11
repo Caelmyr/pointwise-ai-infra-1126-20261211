@@ -96,7 +96,10 @@ def main(argv=None, factory=Desk):
             print(encode(result))
         return 0
     except Reject as error:
-        print(encode({"code": error.code, "message": str(error)}), file=sys.stderr)
+        payload = {"code": error.code, "message": str(error)}
+        if error.detail is not None:
+            payload["detail"] = error.detail
+        print(encode(payload), file=sys.stderr)
     except (OSError, ValueError, UnicodeError, RecursionError) as error:
         print(encode({"code": "input", "message": str(error)}), file=sys.stderr)
     return 2

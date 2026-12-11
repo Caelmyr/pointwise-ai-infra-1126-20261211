@@ -1,5 +1,6 @@
-from lagfolio.bounds.service import choose_correction
+from lagfolio.bounds.direct import choose_correction
 from lagfolio.editions.envelope import compile_edition, verify, wrapped
+from lagfolio.editions.policy import strategy_for_report
 from lagfolio.rules import Reject, fields, integer, slug
 from lagfolio.runbook.service import seek
 
@@ -13,22 +14,38 @@ class Editions:
         fields(body, ("run", "edition"), ("mode",))
         run_id = slug(body["run"], "run")
         name = slug(body["edition"], "edition")
-        mode = body.get("mode", "pair")
+        explicit_mode = body.get("mode")
         with self.cabinet.session(write=True) as shelf:
             run, report = self.bounds.current(shelf, run_id)
             if report["state"] == "incompatible":
                 raise Reject(
                     "no-model", "Conflicting evidence cannot support a publication"
                 )
-            if mode == "pair" and report["band"] is None:
-                raise Reject("no-band", "The two clocks have no bounded difference")
-            correction = (
-                choose_correction(report["band"], run["budget"])
-                if mode == "pair"
-                else None
-            )
+            selection = None
+            if explicit_mode is None:
+                decision = strategy_for_report(report, run["budget"])
+                if decision["mode"] is None:
+                    raise Reject(
+                        "no-model",
+                        "Conflicting evidence cannot support a publication",
+                    )
+                mode = decision["mode"]
+                selection = {"auto": True, **decision}
+            else:
+                mode = explicit_mode
+                if mode not in ("pair", "local"):
+                    raise Reject("edition-mode", "Mode must be pair or local", 400)
+                selection = {"auto": False, "requested": mode}
+
+            if mode == "pair":
+                if report["band"] is None:
+                    raise Reject("no-band", "The two clocks have no bounded difference")
+                correction = choose_correction(report["band"], run["budget"])
+                selection["correction"] = correction
+            else:
+                correction = None
             value = wrapped(compile_edition(run, report, name, mode, correction))
-            return install(shelf, value)
+            return install(shelf, value, note={"strategy": selection})
 
     def attach(self, body):
         fields(body, ("run", "ticket"))
@@ -42,6 +59,29 @@ class Editions:
                     "Imported evidence disagrees with the local seal",
                 )
             return install(shelf, value)
+
+    def strategy(self, run):
+        run_id = slug(run, "run")
+        with self.cabinet.session() as shelf:
+            manifest, report = self.bounds.current(shelf, run_id)
+            active = shelf.lookup("editions", {"run": run_id})
+            events = shelf.events(0, 20, run_id)
+        return {
+            "run": run_id,
+            "budget": manifest["budget"],
+            "primary": manifest["primary"],
+            "peer": manifest["peer"],
+            "report": {
+                "state": report["state"],
+                "band": report["band"],
+                "proof": report["proof"],
+                "bounds": report.get("bounds"),
+                "evidence": report["evidence"],
+            },
+            "recommendation": strategy_for_report(report, manifest["budget"]),
+            "active": active,
+            "latest_events": events[-5:],
+        }
 
     def show(self, name):
         with self.cabinet.session() as shelf:
@@ -69,6 +109,7 @@ class Editions:
             return {
                 "edition": name,
                 "mode": edition["mode"],
+                "floor": edition["floor"],
                 "stamp": edition["stamp"],
                 "ticks": visible,
                 "pending": [tick for tick in visible if tick not in issued],
@@ -95,7 +136,7 @@ class Editions:
         }
 
 
-def install(shelf, value):
+def install(shelf, value, note=None):
     name, run = value["edition"], value["run"]
     previous = shelf.find("editions", name)
     if previous is not None:
@@ -107,9 +148,8 @@ def install(shelf, value):
     if shelf.lookup("editions", {"run": run}) is not None:
         raise Reject("one-edition", "This run already has a published edition")
     shelf.add("editions", (name,), value, run=run)
-    shelf.record(
-        "edition",
-        run,
-        {"edition": name, "stamp": value["stamp"], "mode": value["mode"]},
-    )
+    detail = {"edition": name, "stamp": value["stamp"], "mode": value["mode"]}
+    if note:
+        detail.update(note)
+    shelf.record("edition", run, detail)
     return value

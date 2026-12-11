@@ -31,6 +31,7 @@ def materialize(frame, edition, card, support=None):
     receipt = {
         "edition": edition["edition"],
         "edition_stamp": edition["stamp"],
+        "mode": edition["mode"],
         "reader": card["reader"],
         "card_revision": card["revision"],
         "card_stamp": card["stamp"],
@@ -41,10 +42,6 @@ def materialize(frame, edition, card, support=None):
         "support": support,
     }
     return dict(receipt, payload_stamp=stamp(receipt))
-
-
-def no_reader_guard(shelf, run, edition, card):
-    return edition["band"]
 
 
 def index(receipts):

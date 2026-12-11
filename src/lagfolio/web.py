@@ -64,7 +64,10 @@ class Handler(BaseHTTPRequestHandler):
                 args = query(action, rows)
             self.respond(200, self.server.desk.call(action, args))
         except Reject as error:
-            self.respond(error.status, {"code": error.code, "message": str(error)})
+            payload = {"code": error.code, "message": str(error)}
+            if error.detail is not None:
+                payload["detail"] = error.detail
+            self.respond(error.status, payload)
         except (ValueError, UnicodeError, RecursionError):
             self.respond(
                 400, {"code": "document", "message": "Invalid request content"}

@@ -1,47 +1,80 @@
-from lagfolio.delivery.frame import index, materialize, no_reader_guard, order
+from lagfolio.delivery.frame import index, materialize, order
+from lagfolio.readers.guard import evaluate_card
 from lagfolio.readers.service import connected, live_card
 from lagfolio.rules import Reject, integer, slug
 from lagfolio.runbook.service import seek
 
 
+def card_guard_accept(shelf, run, edition, card):
+    """Default acceptance checkpoint: the live card must support the edition."""
+    return evaluate_card(run, edition, card)
+
+
 class Delivery:
-    def __init__(self, cabinet, accept=no_reader_guard):
+    def __init__(self, cabinet, accept=card_guard_accept):
         self.cabinet = cabinet
         self.accept = accept
 
     def collect(self, body):
         request = order(body)
-        with self.cabinet.session(write=True) as shelf:
-            existing = shelf.find("receipts", request["request"])
-            if existing:
-                if existing["request"] != request:
-                    raise Reject(
-                        "request-conflict",
-                        "Receipt identity was used for a different request",
-                    )
-                return existing["receipt"]
-            edition = shelf.need("editions", request["edition"])
-            run = shelf.need("runs", edition["run"])
-            card = connected(edition, live_card(shelf, request["reader"]))
-            receipt = self._prepare(shelf, request, edition, run, card)
-            record = {"request": request, "receipt": receipt}
-            shelf.add(
-                "receipts",
-                (request["request"],),
-                record,
-                edition=request["edition"],
-                tick=request["tick"],
-            )
-            shelf.record(
-                "slice",
-                edition["edition"],
-                {
+        try:
+            with self.cabinet.session(write=True) as shelf:
+                existing = shelf.find("receipts", request["request"])
+                if existing:
+                    if existing["request"] != request:
+                        raise Reject(
+                            "request-conflict",
+                            "Receipt identity was used for a different request",
+                        )
+                    return existing["receipt"]
+                edition = shelf.need("editions", request["edition"])
+                run = shelf.need("runs", edition["run"])
+                card = connected(edition, live_card(shelf, request["reader"]))
+                receipt = self._prepare(shelf, request, edition, run, card)
+                record = {"request": request, "receipt": receipt}
+                shelf.add(
+                    "receipts",
+                    (request["request"],),
+                    record,
+                    edition=request["edition"],
+                    tick=request["tick"],
+                )
+                shelf.record(
+                    "slice",
+                    edition["edition"],
+                    {
+                        "tick": request["tick"],
+                        "receipt": request["request"],
+                        "card": card["stamp"],
+                        "card_revision": card["revision"],
+                        "guard": card["guard"],
+                        "mode": edition["mode"],
+                    },
+                )
+                return receipt
+        except Reject as error:
+            # The business transaction rolled back, so no receipt exists.
+            # Keep a durable, queryable rejection reason without creating any
+            # collection record for the refused/missing/untreated slice.
+            self._record_rejection(request, error)
+            raise
+
+    def _record_rejection(self, request, error):
+        try:
+            with self.cabinet.session(write=True) as shelf:
+                detail = {
+                    "request": request["request"],
+                    "reader": request["reader"],
                     "tick": request["tick"],
-                    "receipt": request["request"],
-                    "card": card["stamp"],
-                },
-            )
-            return receipt
+                    "code": error.code,
+                    "message": str(error),
+                }
+                if error.detail is not None:
+                    detail["detail"] = error.detail
+                shelf.record("slice-reject", request["edition"], detail)
+        except Exception:
+            # Logging must never replace the authoritative rejection.
+            pass
 
     def _prepare(self, shelf, request, edition, run, card):
         tick = request["tick"]
@@ -83,10 +116,17 @@ class Delivery:
         with self.cabinet.session() as shelf:
             shelf.need("editions", name)
             row = shelf.lookup("receipts", {"edition": name, "tick": tick})
+            rejections = shelf.events(0, 100, name)
+        rejects = [
+            event["detail"]
+            for event in rejections
+            if event["kind"] == "slice-reject" and event["detail"].get("tick") == tick
+        ]
         return {
             "edition": name,
             "tick": tick,
             "receipt": row["receipt"] if row else None,
+            "rejections": rejects,
         }
 
     def preview(self, edition, reader, tick):
